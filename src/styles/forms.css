@@ -1,0 +1,87 @@
+/* =========================
+   CAMPOS DE FORMULARIO
+   ========================= */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.form-label {
+  color: var(--rodeo-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--rodeo-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--rodeo-white);
+  color: var(--rodeo-text);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control::placeholder {
+  color: var(--rodeo-muted);
+}
+
+.form-control:focus {
+  /* border-color: var(--rodeo-gold);
+  box-shadow: 0 0 0 3px rgb(201 162 39 / 12%); */
+  border-color: var(--rodeo-red);
+  box-shadow: 0 0 0 3px hwb(from var(--rodeo-red) h w b / 0.1);
+}
+
+.form-control:disabled {
+  background: var(--rodeo-bg);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+textarea.form-control {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* =========================
+   CHECKBOX
+   ========================= */
+
+.form-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rodeo-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.form-checkbox input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--rodeo-gold);
+  flex-shrink: 0;
+}
+
+/* =========================
+   ACCIONES
+   ========================= */
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}

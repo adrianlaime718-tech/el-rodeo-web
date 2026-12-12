@@ -24,6 +24,15 @@ export interface OrderItem {
   subtotal: string
 }
 
+export interface OrderPayment {
+  id: number
+  method: 'cash' | 'qr' | 'card'
+  amount: string
+  received_amount: string | null
+  change_amount: string | null
+  paid_at: string
+}
+
 export interface Order {
   id: number
   user: OrderUser | null
@@ -33,6 +42,8 @@ export interface Order {
   items: OrderItem[]
   total: string
   status: string
+  payment_status: 'pending' | 'paid'
+  payment: OrderPayment | null
   created_at: string
   updated_at: string
 }

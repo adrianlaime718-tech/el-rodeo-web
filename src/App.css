@@ -1,30 +1,6 @@
-:root {
-  --rodeo-black: #111111;
-  --rodeo-red: #8b1e1e;
-  --rodeo-red-dark: #6f1717;
-  --rodeo-gold: #d4a23a;
-
-  --rodeo-bg: #f8f6f1;
-  --rodeo-white: #ffffff;
-
-  --rodeo-text: #222222;
-  --rodeo-muted: #6b6b6b;
-  --rodeo-border: #e2e0dc;
-
-  --rodeo-success: #2e7d32;
-  --rodeo-warning: #d97706;
-  --rodeo-danger: #b91c1c;
-
-  min-height: 100vh;
-}
-
 /* =========================
    ESTRUCTURA GENERAL
    ========================= */
-
-main {
-  padding: 40px;
-}
 
 .page {
   max-width: 1200px;

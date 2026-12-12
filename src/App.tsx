@@ -2,13 +2,15 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import MainLayout from './layouts/MainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import AdminRoute from './components/AdminRoute'
-import Home from './pages/Home'
-import Products from './pages/Products'
-import Categories from './pages/Categories'
-import Orders from './pages/Orders'
+import Home from './features/home/Home'
+import Products from './features/products/Products'
+import Categories from './features/categories/Categories'
+import Orders from './features/orders/Orders'
 import Login from './pages/Login'
-import Users from './pages/Users'
-import Tables from './pages/Tables'
+import Users from './features/users/Users'
+import Tables from './features/tables/Tables'
+import Kitchen from './features/kitchen/Kitchen'
+import KitchenRoute from './components/KitchenRoute'
 
 import './App.css'
 
@@ -22,6 +24,10 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/pedidos" element={<Orders />} />
+
+            <Route element={<KitchenRoute />}>
+              <Route path="/cocina" element={<Kitchen />} />
+            </Route>
 
             <Route element={<AdminRoute />}>
               <Route path="/productos" element={<Products />} />

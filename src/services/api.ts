@@ -383,3 +383,28 @@ export async function deleteOrder(id: number): Promise<void> {
     throw new Error('Error al eliminar el pedido')
   }
 }
+
+export async function registerPayment(
+  orderId: number,
+  payment: {
+    method: 'cash' | 'qr' | 'card'
+    received_amount?: number
+  }
+): Promise<void> {
+  const response = await fetch(
+    `${API_URL}/orders/${orderId}/payments`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(payment),
+    }
+  )
+
+  const result = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    throw new Error(
+      result?.message || 'No se pudo registrar el pago'
+    )
+  }
+}

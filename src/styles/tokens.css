@@ -1,0 +1,64 @@
+:root {
+  /* Colores de marca */
+  --rodeo-black: #111111;
+  /* --rodeo-black: #E8E4D9; */
+  /* --rodeo-black: #171717; */
+  /* --rodeo-red-soft: #E9A4A4;
+  --rodeo-red-soft: #F4E4E4;
+  --rodeo-red-soft: #E8BDBD; */
+  --rodeo-red-soft: #B84A4A;
+  /* --rodeo-red: #8b1e1e; */
+  --rodeo-red: #9a3412;
+  /* --rodeo-red-dark: #6f1717; */
+  --rodeo-red-dark: #7c2d12;
+  /* --rodeo-gold: #d4a23a; */
+  /* --rodeo-gold: #d9a630; */
+  --rodeo-gold: #c9a227;
+  /* --rodeo-gold: #c9a326; */
+  --rodeo-black-soft: #242424;
+  /* --rodeo-black-soft: #292524; */
+  --rodeo-gold-light: #e2c766;
+
+  /* Superficies */
+  --rodeo-bg: #f8f6f1;
+  /* --rodeo-bg: #f8fafc; */
+  /* --rodeo-bg: #FAF9F6; */
+  --rodeo-white: #ffffff;
+
+  /* Texto */
+  /* --rodeo-text: #222222; */
+  --rodeo-text: #292524;
+  --rodeo-muted: #6b6b6b;
+  /* --rodeo-muted-soft: #a7a7a7; */
+  --rodeo-muted-soft: #A3A3A3;
+
+  /* Bordes */
+  /* --rodeo-border: #e2e0dc; */
+  --rodeo-border: #eae7df;
+
+  /* Estados */
+  --rodeo-success: #2e7d32;
+  --rodeo-warning: #d97706;
+  --rodeo-danger: #b91c1c;
+
+  /* Tipografía */
+  --font-family-base: Arial, Helvetica, sans-serif;
+
+  /* Tamaños */
+
+  --font-size-xs: 12px; /* 0.75rem; 12px; */
+  --font-size-sm: 0.875rem; /* 14px; */
+  --font-size-md: 1rem; /* 16px; */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+  --font-size-3xl: 1.75rem; /* 28px */
+
+  /* Bordes y sombras */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 15px rgba(0, 0, 0, 0.08);
+}

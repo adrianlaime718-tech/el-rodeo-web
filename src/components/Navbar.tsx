@@ -22,10 +22,14 @@ function Navbar() {
 
   const isAdmin = user?.role === 'admin'
 
+  const canAccessKitchen =
+    user?.role === 'admin' || user?.role === 'cocina'
+
   const roleLabels: Record<string, string> = {
     admin: 'Administrador',
     mesero: 'Mesero',
     cocina: 'Cocina',
+    cajero: 'Cajero',
   }
 
   const roleLabel = user
@@ -39,8 +43,8 @@ function Navbar() {
       await fetch('http://localhost:8000/api/logout', {
         method: 'POST',
         headers: {
-          'Accept': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
         },
       })
     } catch (error) {
@@ -53,45 +57,89 @@ function Navbar() {
   }
 
   return (
-    <header className="navbar">
-      <div className="navbar-brand">
-        <span className="navbar-logo">ER</span>
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <div className="sidebar-logo">ER</div>
 
-        <div>
+        <div className="sidebar-brand-text">
           <h1>El Rodeo</h1>
-          <span>Sistema de gestión</span>
+          <span>Restaurant POS</span>
         </div>
       </div>
 
-      <nav className="navbar-links">
-        <NavLink to="/">Inicio</NavLink>
-        <NavLink to="/pedidos">Pedidos</NavLink>
+      <div className="sidebar-section">
+        <span className="sidebar-section-title">MENÚ PRINCIPAL</span>
 
-        {isAdmin && (
-          <>
-            <NavLink to="/productos">Productos</NavLink>
-            <NavLink to="/categorias">Categorías</NavLink>
-            <NavLink to="/mesas">Mesas</NavLink>
-            <NavLink to="/usuarios">Usuarios</NavLink>
-          </>
-        )}
+        <nav className="sidebar-nav">
+          <NavLink to="/" end className="sidebar-link">
+            <span className="sidebar-icon">⌂</span>
+            <span>Inicio</span>
+          </NavLink>
 
-        {user && (
-          <div className="navbar-user">
-            <strong>{user.name}</strong>
+          <NavLink to="/pedidos" className="sidebar-link">
+            <span className="sidebar-icon">▤</span>
+            <span>Pedidos</span>
+          </NavLink>
+
+          {canAccessKitchen && (
+            <NavLink to="/cocina" className="sidebar-link">
+              <span className="sidebar-icon">♨</span>
+              <span>Cocina</span>
+            </NavLink>
+          )}
+        </nav>
+      </div>
+
+      {isAdmin && (
+        <div className="sidebar-section">
+          <span className="sidebar-section-title">ADMINISTRACIÓN</span>
+
+          <nav className="sidebar-nav">
+            <NavLink to="/productos" className="sidebar-link">
+              <span className="sidebar-icon">□</span>
+              <span>Productos</span>
+            </NavLink>
+
+            <NavLink to="/categorias" className="sidebar-link">
+              <span className="sidebar-icon">▦</span>
+              <span>Categorías</span>
+            </NavLink>
+
+            <NavLink to="/mesas" className="sidebar-link">
+              <span className="sidebar-icon">▥</span>
+              <span>Mesas</span>
+            </NavLink>
+
+            <NavLink to="/usuarios" className="sidebar-link">
+              <span className="sidebar-icon">♙</span>
+              <span>Usuarios</span>
+            </NavLink>
+          </nav>
+        </div>
+      )}
+
+      <div className="sidebar-bottom">
+        <div className="sidebar-user">
+          <div className="sidebar-avatar">
+            {user?.name?.charAt(0).toUpperCase() ?? 'U'}
+          </div>
+
+          <div className="sidebar-user-info">
+            <strong>{user?.name ?? 'Usuario'}</strong>
             <span>{roleLabel}</span>
           </div>
-        )}
+        </div>
 
         <button
           type="button"
-          className="navbar-logout"
+          className="sidebar-logout"
           onClick={handleLogout}
         >
+          <span className="sidebar-icon">↪</span>
           Cerrar sesión
         </button>
-      </nav>
-    </header>
+      </div>
+    </aside>
   )
 }
 
