@@ -1,24 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 import './Navbar2.css'
-
-interface AuthUser {
-  name: string
-  role: string
-}
 
 function Navbar() {
   const navigate = useNavigate()
-
-  const userData = localStorage.getItem('user')
-  let user: AuthUser | null = null
-
-  if (userData) {
-    try {
-      user = JSON.parse(userData)
-    } catch {
-      user = null
-    }
-  }
+  const { user, logout } = useAuth()
 
   const isAdmin = user?.role === 'admin'
 
@@ -53,9 +39,8 @@ function Navbar() {
     } catch (error) {
       console.error('Error al cerrar sesión:', error)
     } finally {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      navigate('/login')
+      logout()
+      navigate('/login', { replace: true })
     }
   }
 

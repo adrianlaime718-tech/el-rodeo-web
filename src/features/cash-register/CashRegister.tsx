@@ -6,8 +6,8 @@ import CashRegisterHistory from './components/CashRegisterHistory'
 import CashRegisterDetail from './components/CashRegisterDetail'
 import PageHeader from '../../components/ui/PageHeader'
 import Button from '../../components/ui/Button'
+import { useAuth } from '../../contexts/AuthContext'
 
-import type { User } from '../../types/user'
 import type {
   CashRegister as CashRegisterData,
   CashRegisterPayment,
@@ -16,32 +16,6 @@ import type {
 } from './types/cashRegister'
 
 import './CashRegister.css'
-
-function getStoredUser(): Pick<User, 'id' | 'name' | 'role'> | null {
-  const userData = localStorage.getItem('user')
-
-  if (!userData) return null
-
-  try {
-    const user = JSON.parse(userData) as User
-
-    if (
-      typeof user.id !== 'number' ||
-      typeof user.name !== 'string' ||
-      !['admin', 'cajero'].includes(user.role)
-    ) {
-      return null
-    }
-
-    return {
-      id: user.id,
-      name: user.name,
-      role: user.role,
-    }
-  } catch {
-    return null
-  }
-}
 
 function formatCurrency(value: string | number | null | undefined) {
   return new Intl.NumberFormat('es-BO', {
@@ -115,7 +89,7 @@ function formatDate(value: string) {
 }
 
 function CashRegister() {
-  const [user] = useState(getStoredUser)
+  const { user } = useAuth()
 
   const [openingAmount, setOpeningAmount] = useState('')
   const [saving, setSaving] = useState(false)
@@ -146,11 +120,7 @@ function CashRegister() {
     addMovement,
     closeRegister,
     loadRegisterDetail,
-  } = useCashRegister(user ?? {
-    id: 0,
-    name: '',
-    role: 'cajero',
-  })
+  } = useCashRegister(user)
 
   const handleViewRegisterDetails = async (registerId: number) => {
     setHistoryDetailError('')

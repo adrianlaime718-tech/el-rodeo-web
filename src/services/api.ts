@@ -11,6 +11,16 @@ import type {
 
 const API_URL = 'http://localhost:8000/api'
 
+export class ApiError extends Error {
+  public status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 function authHeaders(): HeadersInit {
   const token = localStorage.getItem('token')
 
@@ -27,7 +37,10 @@ async function handleApiError(
 ): Promise<never> {
   const data = await response.json().catch(() => null)
 
-  throw new Error(data?.message || fallbackMessage)
+  throw new ApiError(
+    data?.message || fallbackMessage,
+    response.status
+  )
 }
 
 interface ProductsResponse {
@@ -61,6 +74,19 @@ interface TablesResponse {
 
 interface UsersResponse {
   data: User[]
+}
+
+export async function getMe(): Promise<User> {
+  const response = await fetch(`${API_URL}/me`, {
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) {
+    await handleApiError(response, 'No se pudo verificar la sesión')
+  }
+
+  const result: { data: User } = await response.json()
+  return result.data
 }
 
 // ====================

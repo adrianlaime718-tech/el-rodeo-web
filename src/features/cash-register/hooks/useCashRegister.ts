@@ -17,7 +17,9 @@ import type {
 
 import type { User } from '../../../types/user'
 
-function useCashRegister(user: Pick<User, 'id' | 'name' | 'role'>) {
+function useCashRegister(
+  user: Pick<User, 'id' | 'name' | 'role'> | null
+) {
   const [currentRegister, setCurrentRegister] =
     useState<CashRegister | null>(null)
 
@@ -60,6 +62,14 @@ function useCashRegister(user: Pick<User, 'id' | 'name' | 'role'>) {
   }, [loadCurrentRegister, loadRegisters])
 
   useEffect(() => {
+    if (!user) {
+      setLoading(false)
+      setCurrentRegister(null)
+      setRegisters([])
+      setError('')
+      return
+    }
+
     const loadData = async () => {
       setLoading(true)
       setError('')
@@ -77,7 +87,7 @@ function useCashRegister(user: Pick<User, 'id' | 'name' | 'role'>) {
     }
 
     loadData()
-  }, [loadCurrentRegister, loadRegisters, user.role])
+  }, [loadCurrentRegister, loadRegisters, user])
 
   const openRegister = async (openingAmount: number) => {
     setError('')

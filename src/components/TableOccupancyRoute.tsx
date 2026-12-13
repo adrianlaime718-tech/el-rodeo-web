@@ -1,24 +1,14 @@
 import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 function TableOccupancyRoute() {
-  const userData = localStorage.getItem('user')
+  const { user } = useAuth()
 
-  if (!userData) {
-    return <Navigate to="/login" replace />
-  }
+  const allowedRoles = ['admin', 'cajero', 'mesero']
+  const canAccess = user && allowedRoles.includes(user.role)
 
-  try {
-    const user: { role?: string } = JSON.parse(userData)
-
-    const allowedRoles = ['admin', 'cajero', 'mesero']
-
-    if (!user || typeof user.role !== 'string' || !allowedRoles.includes(user.role)) {
-      return <Navigate to="/" replace />
-    }
-  } catch {
-    localStorage.removeItem('user')
-    localStorage.removeItem('token')
-    return <Navigate to="/login" replace />
+  if (!canAccess) {
+    return <Navigate to="/" replace />
   }
 
   return <Outlet />

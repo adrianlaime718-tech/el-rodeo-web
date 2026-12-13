@@ -10,23 +10,20 @@ import PageHeader from '../../components/ui/PageHeader'
 import useOrders from './hooks/useOrders'
 import useOrderForm from './hooks/useOrderForm'
 import useOrderPayment from './hooks/useOrderPayment'
+import { useAuth } from '../../contexts/AuthContext'
 
 import type { Order } from '../../types/order'
 
 import './Orders.css'
 import Button from '../../components/ui/Button'
 
-interface AuthUser {
-  id: number
-  name: string
-  email?: string
-  role: string
-}
-
 function Orders() {
 
   const location = useLocation()
   const navigate = useNavigate()
+
+  const { user } = useAuth()
+  const role = user?.role ?? ''
 
   const [editingOrderId, setEditingOrderId] = useState<number | null>(null)
 
@@ -38,19 +35,6 @@ function Orders() {
   const [view, setView] = useState<'list' | 'pos' | 'payment'>('list')
   const [selectedPaymentOrder, setSelectedPaymentOrder] =
     useState<Order | null>(null)
-
-  const storedUser = localStorage.getItem('user')
-
-  let role = ''
-
-  try {
-    const user: AuthUser | null =
-      storedUser ? JSON.parse(storedUser) : null
-
-    role = user?.role ?? ''
-  } catch {
-    role = ''
-  }
 
   const canCreate =
     role === 'admin' ||

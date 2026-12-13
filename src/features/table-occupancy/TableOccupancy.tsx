@@ -6,6 +6,8 @@ import Button from '../../components/ui/Button'
 import { getOrders, getTables } from '../../services/api'
 import type { Order } from '../../types/order'
 import type { Table } from '../../types/table'
+import { useAuth } from '../../contexts/AuthContext'
+
 import './TableOccupancy.css'
 
 function formatCurrency(value: string | number) {
@@ -42,16 +44,8 @@ function getOrderStatusLabel(status: Order['status']) {
 
 function TableOccupancy() {
   const navigate = useNavigate()
-  const storedUser = localStorage.getItem('user')
-
-  let role = ''
-
-  try {
-    const user = storedUser ? JSON.parse(storedUser) : null
-    role = user?.role ?? ''
-  } catch {
-    role = ''
-  }
+  const { user } = useAuth()
+  const role = user?.role ?? ''
 
   const canEditOrders =
     role === 'admin' ||

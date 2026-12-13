@@ -1,32 +1,17 @@
 import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 function CashRegisterRoute() {
-  const userData = localStorage.getItem('user')
+  const { user } = useAuth()
 
-  if (!userData) {
-    return <Navigate to="/login" replace />
+  const allowedRoles = ['admin', 'cajero']
+  const canAccess = user && allowedRoles.includes(user.role)
+
+  if (!canAccess) {
+    return <Navigate to="/" replace />
   }
 
-  try {
-    const user: { role?: string } = JSON.parse(userData)
-
-    const allowedRoles = ['admin', 'cajero']
-
-    if (
-      !user ||
-      typeof user.role !== 'string' ||
-      !allowedRoles.includes(user.role)
-    ) {
-      return <Navigate to="/" replace />
-    }
-
-    return <Outlet />
-  } catch {
-    localStorage.removeItem('user')
-    localStorage.removeItem('token')
-
-    return <Navigate to="/login" replace />
-  }
+  return <Outlet />
 }
 
 export default CashRegisterRoute

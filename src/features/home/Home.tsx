@@ -3,13 +3,9 @@ import DashboardWelcome from './components/DashboardWelcome'
 import DashboardStats from './components/DashboardStats'
 import RecentOrders from './components/RecentOrders'
 import QuickLinks from './components/QuickLinks'
+import { useAuth } from '../../contexts/AuthContext'
 
 import './Home.css'
-
-interface AuthUser {
-  name: string
-  role: string
-}
 
 const roleLabels: Record<string, string> = {
   admin: 'Administrador',
@@ -19,6 +15,7 @@ const roleLabels: Record<string, string> = {
 }
 
 function Home() {
+  const { user } = useAuth()
 
   const {
     ordersCount,
@@ -30,17 +27,6 @@ function Home() {
     totalSales,
     recentOrders,
   } = useDashboard()
-
-  const userData = localStorage.getItem('user')
-  let user: AuthUser | null = null
-
-  if (userData) {
-    try {
-      user = JSON.parse(userData)
-    } catch {
-      user = null
-    }
-  }
 
   const role = user?.role ?? ''
 

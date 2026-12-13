@@ -1,9 +1,30 @@
 import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 function ProtectedRoute() {
-  const token = localStorage.getItem('token')
+  const { user, loading, error, refreshUser } = useAuth()
 
-  if (!token) {
+  if (loading) {
+    return <p>Verificando sesión...</p>
+  }
+
+  if (!user) {
+    if (error) {
+      return (
+        <div role="alert">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => {
+              refreshUser().catch(() => {})
+            }}
+          >
+            Reintentar
+          </button>
+        </div>
+      )
+    }
+
     return <Navigate to="/login" replace />
   }
 

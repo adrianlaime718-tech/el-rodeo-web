@@ -1,27 +1,17 @@
 import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 function KitchenRoute() {
-  const token = localStorage.getItem('token')
-  const userData = localStorage.getItem('user')
+  const { user } = useAuth()
 
-  if (!token || !userData) {
-    return <Navigate to="/login" replace />
+  const canAccess =
+    user?.role === 'admin' || user?.role === 'cocina'
+
+  if (!canAccess) {
+    return <Navigate to="/" replace />
   }
 
-  try {
-    const user = JSON.parse(userData)
-
-    if (user.role !== 'admin' && user.role !== 'cocina') {
-      return <Navigate to="/" replace />
-    }
-
-    return <Outlet />
-  } catch {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-
-    return <Navigate to="/login" replace />
-  }
+  return <Outlet />
 }
 
 export default KitchenRoute
