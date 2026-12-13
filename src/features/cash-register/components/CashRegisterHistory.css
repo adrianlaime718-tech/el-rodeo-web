@@ -1,0 +1,53 @@
+
+/* Historial de cajas */
+
+.cash-register-history {
+  margin-top: 32px;
+  min-width: 0;
+}
+
+.cash-register-history-heading {
+  margin-bottom: 18px;
+}
+
+.cash-register-history-heading h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  color: #222;
+}
+
+.cash-register-history-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 0.9rem;
+}
+
+.cash-register-history-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cash-register-history-status.is-open {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.cash-register-history-status.is-closed {
+  color: #555;
+  background: #eee;
+}
+
+@media (max-width: 600px) {
+  .cash-register-history {
+    margin-top: 24px;
+  }
+
+  .cash-register-history-heading h2 {
+    font-size: 1.05rem;
+  }
+}

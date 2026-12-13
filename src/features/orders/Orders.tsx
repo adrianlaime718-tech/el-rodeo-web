@@ -542,6 +542,7 @@ function Orders() {
         {showPaymentForm && paymentOrder && (
           <Modal
             title={`Cobrar pedido #${paymentOrder.id}`}
+            closeDisabled={processingPayment}
             onClose={() => {
               setShowPaymentForm(false)
               setPaymentOrder(null)
@@ -726,6 +727,7 @@ function Orders() {
       {showPaymentForm && paymentOrder && (
         <Modal
           title={`Cobrar pedido #${paymentOrder.id}`}
+          closeDisabled={processingPayment}
           onClose={() => {
             setShowPaymentForm(false)
             setPaymentOrder(null)

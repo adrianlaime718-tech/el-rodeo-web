@@ -25,6 +25,9 @@ function Navbar() {
   const canAccessKitchen =
     user?.role === 'admin' || user?.role === 'cocina'
 
+  const canAccessCashRegister =
+    user?.role === 'admin' || user?.role === 'cajero'
+
   const roleLabels: Record<string, string> = {
     admin: 'Administrador',
     mesero: 'Mesero',
@@ -80,6 +83,13 @@ function Navbar() {
             <span className="sidebar-icon">▤</span>
             <span>Pedidos</span>
           </NavLink>
+
+          {canAccessCashRegister && (
+            <NavLink to="/caja" className="sidebar-link">
+              <span className="sidebar-icon">▣</span>
+              <span>Caja</span>
+            </NavLink>
+          )}
 
           {['admin', 'cajero', 'mesero'].includes(user?.role ?? '') && (
             <NavLink to="/ocupacion-mesas" className="sidebar-link">

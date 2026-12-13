@@ -77,11 +77,18 @@ function useOrderPayment(
       setProcessingPayment(true)
 
       await registerPayment(paymentOrder.id, paymentData)
-      await refreshOrders()
 
       setShowPaymentForm(false)
       setPaymentOrder(null)
       setReceivedAmount('')
+
+      try {
+        await refreshOrders()
+      } catch {
+        setError(
+          'El pago se registró correctamente, pero no se pudieron actualizar los pedidos. Recarga la página.'
+        )
+      }
 
       return true
     } catch (err) {

@@ -13,6 +13,8 @@ import Kitchen from './features/kitchen/Kitchen'
 import KitchenRoute from './components/KitchenRoute'
 import TableOccupancyRoute from './components/TableOccupancyRoute'
 import TableOccupancy from './features/table-occupancy/TableOccupancy'
+import CashRegisterRoute from './components/CashRegisterRoute'
+import CashRegister from './features/cash-register/CashRegister'
 
 import './App.css'
 
@@ -26,6 +28,10 @@ function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/pedidos" element={<Orders />} />
+
+            <Route element={<CashRegisterRoute />}>
+              <Route path="/caja" element={<CashRegister />} />
+            </Route>
 
             <Route element={<KitchenRoute />}>
               <Route path="/cocina" element={<Kitchen />} />

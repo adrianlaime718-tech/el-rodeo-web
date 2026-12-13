@@ -3,6 +3,11 @@ import type { Order } from '../types/order'
 import type { Product } from '../types/product'
 import type { Table } from '../types/table'
 import type { User } from '../types/user'
+import type {
+  CashRegister,
+  CashMovement,
+  CashMovementType,
+} from '../features/cash-register/types/cashRegister'
 
 const API_URL = 'http://localhost:8000/api'
 
@@ -455,4 +460,123 @@ export async function registerPayment(
   if (!response.ok) {
     await handleApiError(response, 'No se pudo registrar el pago')
   }
+}
+
+
+interface CashRegisterResponse {
+  data: CashRegister
+}
+
+interface CurrentCashRegisterResponse {
+  data: CashRegister | null
+}
+
+interface CashRegistersResponse {
+  data: CashRegister[]
+}
+
+interface CashMovementResponse {
+  data: CashMovement
+}
+
+export async function getCurrentCashRegister(): Promise<CashRegister | null> {
+  const response = await fetch(`${API_URL}/cash-registers/current`, {
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al consultar la caja actual')
+  }
+
+  const result: CurrentCashRegisterResponse = await response.json()
+  return result.data
+}
+
+export async function getCashRegisters(): Promise<CashRegister[]> {
+  const response = await fetch(`${API_URL}/cash-registers`, {
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al obtener el historial de cajas')
+  }
+
+  const result: CashRegistersResponse = await response.json()
+  return result.data
+}
+
+export async function getCashRegister(id: number): Promise<CashRegister> {
+  const response = await fetch(`${API_URL}/cash-registers/${id}`, {
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al consultar el detalle de la caja')
+  }
+
+  const result: CashRegisterResponse = await response.json()
+  return result.data
+}
+
+export async function openCashRegister(
+  opening_amount: number
+): Promise<CashRegister> {
+  const response = await fetch(`${API_URL}/cash-registers`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({ opening_amount }),
+  })
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al abrir la caja')
+  }
+
+  const result: CashRegisterResponse = await response.json()
+  return result.data
+}
+
+export async function createCashMovement(
+  cashRegisterId: number,
+  movement: {
+    type: CashMovementType
+    amount: number
+    concept: string
+  }
+): Promise<CashMovement> {
+  const response = await fetch(
+    `${API_URL}/cash-registers/${cashRegisterId}/movements`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(movement),
+    }
+  )
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al registrar el movimiento')
+  }
+
+  const result: CashMovementResponse = await response.json()
+  return result.data
+}
+
+export async function closeCashRegister(
+  cashRegisterId: number,
+  counted_cash: number
+): Promise<CashRegister> {
+  const response = await fetch(
+    `${API_URL}/cash-registers/${cashRegisterId}/close`,
+    {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ counted_cash }),
+    }
+  )
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al cerrar la caja')
+  }
+
+  const result: CashRegisterResponse = await response.json()
+  return result.data
 }
