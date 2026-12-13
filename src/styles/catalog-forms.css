@@ -1,0 +1,110 @@
+/* BOTONES DE CATÁLOGO */
+
+/* .product-button-primary,
+.category-button-primary,
+.product-button-secondary,
+.category-button-secondary {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.product-button-primary,
+.category-button-primary {
+  background: var(--rodeo-black-soft, #242424);
+  color: white;
+}
+
+.product-button-primary:hover,
+.category-button-primary:hover {
+  background: #3a3a3a;
+}
+
+.product-button-primary span,
+.category-button-primary span {
+  margin-right: 5px;
+  font-size: 17px;
+}
+
+.product-button-secondary,
+.category-button-secondary {
+  background: #f0f0f0;
+  color: #444;
+}
+
+.product-button-secondary:hover,
+.category-button-secondary:hover {
+  background: #e5e5e5;
+}
+
+.product-button-primary:disabled,
+.category-button-primary:disabled,
+.product-button-secondary:disabled,
+.category-button-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+} */
+
+/* CAMPOS DE FORMULARIO */
+
+.product-field,
+.category-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-field label,
+.category-field label {
+  color: #444;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.product-field input,
+.product-field textarea,
+.product-field select,
+.category-field input,
+.category-field textarea,
+.category-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #e2e2e2;
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  color: #333;
+  font: inherit;
+  font-size: 13px;
+}
+
+.product-field textarea,
+.category-field textarea {
+  resize: vertical;
+}
+
+.product-field input:focus,
+.product-field textarea:focus,
+.product-field select:focus,
+.category-field input:focus,
+.category-field textarea:focus,
+.category-field select:focus {
+  border-color: #b99a3c;
+  box-shadow: 0 0 0 2px rgb(185 154 60 / 12%);
+}
+
+/* ACCIONES DE FORMULARIO */
+
+.product-form-actions,
+.category-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}

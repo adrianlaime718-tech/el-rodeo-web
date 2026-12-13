@@ -1,31 +1,14 @@
 import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 function AdminRoute() {
-  const token = localStorage.getItem('token')
-  const userData = localStorage.getItem('user')
+  const { user } = useAuth()
 
-  if (!token) {
-    return <Navigate to="/login" replace />
+  if (user?.role !== 'admin') {
+    return <Navigate to="/" replace />
   }
 
-  if (!userData) {
-    return <Navigate to="/login" replace />
-  }
-
-  try {
-    const user = JSON.parse(userData)
-
-    if (user.role !== 'admin') {
-      return <Navigate to="/" replace />
-    }
-
-    return <Outlet />
-  } catch {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-
-    return <Navigate to="/login" replace />
-  }
+  return <Outlet />
 }
 
 export default AdminRoute

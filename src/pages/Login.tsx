@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 import './Login.css'
 
 function Login() {
   const navigate = useNavigate()
+  const { refreshUser, logout } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -23,10 +25,7 @@ function Login() {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        body: JSON.stringify({ email, password }),
       })
 
       const data = await response.json()
@@ -36,10 +35,14 @@ function Login() {
       }
 
       localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
+      localStorage.removeItem('user')
 
-      navigate('/')
+      await refreshUser()
+
+      navigate('/', { replace: true })
     } catch (error) {
+      logout()
+
       setError(
         error instanceof Error
           ? error.message
@@ -62,7 +65,6 @@ function Login() {
         <form onSubmit={handleLogin}>
           <div className="login-group">
             <label>Correo electrónico</label>
-
             <input
               type="email"
               value={email}
@@ -74,7 +76,6 @@ function Login() {
 
           <div className="login-group">
             <label>Contraseña</label>
-
             <input
               type="password"
               value={password}

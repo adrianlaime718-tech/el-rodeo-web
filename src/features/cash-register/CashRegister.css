@@ -1,0 +1,304 @@
+.cash-register {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: var(--rodeo-black-soft, #242424);
+}
+
+.cash-register-error {
+  padding: 12px 15px;
+  border: 1px solid #f2ceca;
+  border-radius: 8px;
+  background: #fff3f2;
+  color: #a83c34;
+  font-size: 13px;
+}
+
+.cash-register-loading {
+  padding: 30px;
+  text-align: center;
+  color: #777;
+}
+
+.cash-register-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #ededed;
+  border-radius: 12px;
+}
+
+.cash-register-status-label {
+  color: #39845b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.cash-register-status h2,
+.cash-register-panel h2,
+.cash-register-open-heading h2 {
+  margin: 7px 0;
+  font-size: 19px;
+}
+
+.cash-register-status p,
+.cash-register-panel p,
+.cash-register-open-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cash-register-status-badge {
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #e9f5ed;
+  color: #39845b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cash-register-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cash-register-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  background: white;
+  border: 1px solid #ededed;
+  border-radius: 12px;
+}
+
+.cash-register-stat span {
+  color: #777;
+  font-size: 13px;
+}
+
+.cash-register-stat strong {
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.cash-register-panel,
+.cash-register-open-panel {
+  padding: 24px;
+  background: white;
+  border: 1px solid #ededed;
+  border-radius: 12px;
+}
+
+.cash-register-panel p + p {
+  margin-top: 8px;
+}
+
+.cash-register-open-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.cash-register-open-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #f5f1e5;
+  color: var(--rodeo-gold, #b99a3c);
+  font-size: 25px;
+}
+
+.cash-register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  margin-bottom: 18px;
+}
+
+.cash-register-field label {
+  color: #444;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cash-register-field input {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #e2e2e2;
+  border-radius: 7px;
+  outline: none;
+  font: inherit;
+}
+
+.cash-register-field input:focus {
+  border-color: var(--rodeo-gold, #b99a3c);
+  box-shadow: 0 0 0 2px rgb(185 154 60 / 12%);
+}
+
+@media (max-width: 650px) {
+  .cash-register-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .cash-register-status {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cash-register-panel,
+  .cash-register-open-panel {
+    padding: 18px;
+  }
+}
+
+.cash-register-field select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid #e2e2e2;
+  border-radius: 7px;
+  outline: none;
+  background: white;
+  font: inherit;
+}
+
+.cash-register-field select:focus {
+  border-color: var(--rodeo-gold, #b99a3c);
+  box-shadow: 0 0 0 2px rgb(185 154 60 / 12%);
+}
+
+.cash-register-panel form {
+  margin-top: 20px;
+}
+
+.cash-register-empty {
+  margin-top: 20px;
+  padding: 24px;
+  text-align: center;
+  color: #888;
+  background: #fafafa;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.cash-register-activity-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+}
+
+.cash-register-activity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.cash-register-activity:last-child {
+  border-bottom: none;
+}
+
+.cash-register-activity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cash-register-activity-info strong {
+  font-size: 14px;
+}
+
+.cash-register-activity-info span,
+.cash-register-activity-info small {
+  color: #777;
+  font-size: 12px;
+}
+
+.cash-register-activity-amount {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+
+.cash-register-activity-amount.is-income {
+  color: #39845b;
+}
+
+.cash-register-activity-amount.is-expense {
+  color: #a83c34;
+}
+
+@media (max-width: 480px) {
+  .cash-register-activity {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.cash-register-closed {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.cash-register-closed-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cash-register-closed-heading h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+}
+
+.cash-register-closed-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cash-register-closed-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e9f5ed;
+  color: #39845b;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.cash-register-closed .cash-register-stat small {
+  color: #777;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .cash-register-closed-heading {
+    align-items: flex-start;
+  }
+}
+
+.cash-register-activity-amount.is-neutral {
+  color: #666;
+}

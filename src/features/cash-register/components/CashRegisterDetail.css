@@ -1,0 +1,142 @@
+.cash-register-detail-drawer {
+  width: 520px;
+  max-width: 100%;
+}
+
+.cash-register-detail-message,
+.cash-register-detail-error {
+  padding: 24px;
+  text-align: center;
+  color: #666;
+}
+
+.cash-register-detail-error {
+  color: #b42318;
+}
+
+.cash-register-detail {
+  padding: 20px;
+}
+
+.cash-register-detail-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.cash-register-detail-section {
+  margin-bottom: 28px;
+}
+
+.cash-register-detail-section h3 {
+  margin: 0 0 16px;
+  color: #242424;
+  font-size: 1rem;
+}
+
+.cash-register-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cash-register-detail-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.cash-register-detail-grid article span {
+  color: #777;
+  font-size: 0.8rem;
+}
+
+.cash-register-detail-grid article strong {
+  overflow-wrap: anywhere;
+  color: #242424;
+  font-size: 0.95rem;
+}
+
+.cash-register-detail-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cash-register-detail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.cash-register-detail-item:first-child {
+  border-top: 1px solid #eee;
+}
+
+.cash-register-detail-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.cash-register-detail-item > div strong {
+  overflow-wrap: anywhere;
+  color: #242424;
+  font-size: 0.9rem;
+}
+
+.cash-register-detail-item span,
+.cash-register-detail-item small {
+  color: #777;
+  font-size: 0.8rem;
+}
+
+.cash-register-detail-item > strong {
+  flex-shrink: 0;
+  color: #242424;
+  font-size: 0.9rem;
+}
+
+.cash-register-detail-item .is-income {
+  color: #15803d;
+}
+
+.cash-register-detail-item .is-expense {
+  color: #b42318;
+}
+
+.cash-register-detail-empty {
+  padding: 16px;
+  border-radius: 8px;
+  background: #f9fafb;
+  color: #777;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .cash-register-detail {
+    padding: 16px;
+  }
+
+  .cash-register-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cash-register-detail-status {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,16 +1,7 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@import './styles/tokens.css';
+@import './styles/reset.css';
+@import './styles/global.css';
+@import './styles/catalog.css';
+@import './styles/forms.css';
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #f5f6f8;
-  color: #222;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
+@import './styles/catalog-forms.css';

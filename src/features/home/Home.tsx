@@ -1,0 +1,130 @@
+import useDashboard from './hooks/useDashboard'
+import DashboardWelcome from './components/DashboardWelcome'
+import DashboardStats from './components/DashboardStats'
+import RecentOrders from './components/RecentOrders'
+import QuickLinks from './components/QuickLinks'
+import { useAuth } from '../../contexts/AuthContext'
+
+import './Home.css'
+
+const roleLabels: Record<string, string> = {
+  admin: 'Administrador',
+  mesero: 'Mesero',
+  cocina: 'Cocina',
+  cajero: 'Cajero',
+}
+
+function Home() {
+  const { user } = useAuth()
+
+  const {
+    ordersCount,
+    loading,
+    error,
+    pendingCount,
+    completedCount,
+    paidCount,
+    totalSales,
+    recentOrders,
+  } = useDashboard()
+
+  const role = user?.role ?? ''
+
+  const canSeeSales = role === 'admin' || role === 'cajero'
+  const canAccessKitchen = role === 'admin' || role === 'cocina'
+  const isAdmin = role === 'admin'
+
+  const quickLinks = [
+    ...(isAdmin
+      ? [
+          {
+            title: 'Productos',
+            description: 'Administra el catálogo del restaurante.',
+            icon: '▦',
+            path: '/productos',
+          },
+          {
+            title: 'Categorías',
+            description: 'Organiza los productos por categoría.',
+            icon: '▤',
+            path: '/categorias',
+          },
+          {
+            title: 'Mesas',
+            description: 'Gestiona las mesas del restaurante.',
+            icon: '▥',
+            path: '/mesas',
+          },
+          {
+            title: 'Usuarios',
+            description: 'Administra las cuentas del sistema.',
+            icon: '♙',
+            path: '/usuarios',
+          },
+        ]
+      : []),
+    {
+      title: 'Pedidos',
+      description:
+        role === 'cajero'
+          ? 'Consulta pedidos y registra pagos.'
+          : 'Consulta y gestiona los pedidos.',
+      icon: '▣',
+      path: '/pedidos',
+    },
+    ...(canAccessKitchen
+      ? [
+          {
+            title: 'Cocina',
+            description: 'Consulta y actualiza los pedidos en preparación.',
+            icon: '♨',
+            path: '/cocina',
+          },
+        ]
+      : []),
+  ]
+
+  return (
+    <section className="page home">
+      <DashboardWelcome
+        userName={user?.name ?? 'Usuario'}
+        roleLabel={roleLabels[role] ?? 'Sistema de gestión'}
+      />
+
+      {error && (
+        <div className="dashboard-error">
+          {error}
+        </div>
+      )}
+
+      <div className="dashboard-section-heading">
+        <div>
+          <h2>Resumen general</h2>
+          <p>Estado actual de los pedidos.</p>
+        </div>
+      </div>
+
+      <DashboardStats
+        loading={loading}
+        ordersCount={ordersCount}
+        canSeeSales={canSeeSales}
+        totalSales={totalSales}
+        paidCount={paidCount}
+        pendingCount={pendingCount}
+        completedCount={completedCount}
+      />
+
+      <div className="dashboard-content-grid">
+
+        <RecentOrders
+          loading={loading}
+          recentOrders={recentOrders}
+        />
+
+        <QuickLinks links={quickLinks} />
+      </div>
+    </section>
+  )
+}
+
+export default Home
