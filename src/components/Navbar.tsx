@@ -81,6 +81,13 @@ function Navbar() {
             <span>Pedidos</span>
           </NavLink>
 
+          {['admin', 'cajero', 'mesero'].includes(user?.role ?? '') && (
+            <NavLink to="/ocupacion-mesas" className="sidebar-link">
+              <span className="sidebar-icon">▥</span>
+              <span>Ocupación de mesas</span>
+            </NavLink>
+          )}
+
           {canAccessKitchen && (
             <NavLink to="/cocina" className="sidebar-link">
               <span className="sidebar-icon">♨</span>

@@ -1,5 +1,4 @@
 import type { User } from '../../../types/user'
-import Button from '../../../components/ui/Button'
 import DataTable from '../../../components/ui/DataTable'
 import type { DataTableColumn } from '../../../components/ui/DataTable'
 
@@ -60,43 +59,36 @@ function UsersTable({
       header: 'Acciones',
       render: (user) => (
         <div className="data-table-actions">
-          <Button
+          <button
             type="button"
-            variant="secondary"
+            className="data-table-action-edit"
             onClick={() => onEdit(user)}
           >
             Editar
-          </Button>
+          </button>
 
-          <Button
+          <button
             type="button"
-            variant={user.is_active ? 'danger' : 'success'}
+            className="data-table-action-delete"
             onClick={() => onToggleActive(user)}
           >
             {user.is_active ? 'Desactivar' : 'Activar'}
-          </Button>
+          </button>
         </div>
       ),
     },
   ]
 
   return (
-    // <div className="users-list-card">
-    //   <div className="users-list-header">
-    //     <h3>Usuarios registrados</h3>
-    //     <span>{users.length} usuarios</span>
-    //   </div>
-
-    // </div>
-      <DataTable
-        rows={users}
-        columns={columns}
-        getRowKey={(user) => user.id}
-        loading={loading}
-        loadingMessage="Cargando usuarios..."
-        emptyMessage="No hay usuarios registrados."
-        minWidth={750}
-      />
+    <DataTable
+      rows={users}
+      columns={columns}
+      getRowKey={(user) => user.id}
+      loading={loading}
+      loadingMessage="Cargando usuarios..."
+      emptyMessage="No hay usuarios registrados."
+      minWidth={750}
+    />
   )
 }
 

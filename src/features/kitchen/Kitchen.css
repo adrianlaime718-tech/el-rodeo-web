@@ -102,9 +102,18 @@
 
 .kitchen-order-item {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   color: #334155;
   font-size: 14px;
+}
+
+.kitchen-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .kitchen-order-item strong {
@@ -118,48 +127,6 @@
   margin-top: 14px;
 }
 
-.kitchen-button {
-  border: none;
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.kitchen-button.confirm {
-  background: #dbeafe;
-  color: #1d4ed8;
-}
-
-.kitchen-button.confirm:hover {
-  background: #bfdbfe;
-}
-
-.kitchen-button.complete {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.kitchen-button.complete:hover {
-  background: #bbf7d0;
-}
-
-.kitchen-button.cancel {
-  background: #f1f5f9;
-  color: #64748b;
-}
-
-.kitchen-button.cancel:hover:not(:disabled) {
-  background: #e2e8f0;
-}
-
-.kitchen-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .kitchen-empty {
   color: #94a3b8;
   text-align: center;
@@ -170,7 +137,6 @@
 .kitchen-message {
   padding: 16px;
   border-radius: 10px;
-  margin-bottom: 18px;
   background: #fff7ed;
   color: #9a3412;
 }
@@ -184,9 +150,5 @@
 @media (max-width: 480px) {
   .kitchen-order-actions {
     flex-direction: column;
-  }
-
-  .kitchen-button {
-    width: 100%;
   }
 }

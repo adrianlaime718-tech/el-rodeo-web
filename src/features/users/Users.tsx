@@ -5,6 +5,7 @@ import UsersTable from './components/UsersTable'
 import Button from '../../components/ui/Button'
 
 import './Users.css'
+import PageHeader from '../../components/ui/PageHeader'
 
 function Users() {
   const {
@@ -27,27 +28,20 @@ function Users() {
 
   return (
     <section className="page users">
-      <header className="users-header">
-        <div>
-          <span className="users-label">
-            GESTIÓN DEL RESTAURANTE
-          </span>
 
-          <h1>Usuarios</h1>
-
-          <p>
-            Administra los usuarios y sus permisos dentro del sistema.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          variant="dark"
-          onClick={openCreateForm}
-        >
-          + Nuevo usuario
-        </Button>
-      </header>
+      <PageHeader
+        eyebrow="GESTIÓN DEL RESTAURANTE"
+        title="Usuarios"
+        description="Administra los usuarios y sus permisos dentro del sistema"
+        action={
+          <Button
+            type="button"
+            onClick={openCreateForm}
+          >
+            + Nuevo usuario
+          </Button>
+        }
+      />
 
       {error && (
         <div className="users-message users-message-error" role="alert">

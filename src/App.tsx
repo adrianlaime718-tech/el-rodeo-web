@@ -11,6 +11,8 @@ import Users from './features/users/Users'
 import Tables from './features/tables/Tables'
 import Kitchen from './features/kitchen/Kitchen'
 import KitchenRoute from './components/KitchenRoute'
+import TableOccupancyRoute from './components/TableOccupancyRoute'
+import TableOccupancy from './features/table-occupancy/TableOccupancy'
 
 import './App.css'
 
@@ -27,6 +29,13 @@ function App() {
 
             <Route element={<KitchenRoute />}>
               <Route path="/cocina" element={<Kitchen />} />
+            </Route>
+
+            <Route element={<TableOccupancyRoute />}>
+              <Route
+                path="/ocupacion-mesas"
+                element={<TableOccupancy />}
+              />
             </Route>
 
             <Route element={<AdminRoute />}>

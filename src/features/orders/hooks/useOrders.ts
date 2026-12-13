@@ -5,7 +5,6 @@ import {
   getProducts,
   getTables,
   createOrder,
-  updateOrder,
   updateOrderItems,
   deleteOrder,
 } from '../../../services/api'
@@ -81,17 +80,9 @@ function useOrders(role: string) {
 
   const updateExistingOrder = async (
     orderId: number,
-    items?: OrderItemData[],
-    status?: string
+    items: OrderItemData[]
   ) => {
-    if (items !== undefined) {
-      await updateOrderItems(orderId, items)
-    }
-
-    if (status !== undefined) {
-      await updateOrder(orderId, { status })
-    }
-
+    await updateOrderItems(orderId, items)
     await refreshOrders()
   }
 
@@ -105,7 +96,6 @@ function useOrders(role: string) {
 
   return {
     orders,
-    setOrders,
     products,
     tables,
     loading,

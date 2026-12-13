@@ -6,6 +6,7 @@ interface PageHeaderProps {
   title: string
   description: string
   action?: ReactNode
+  variant?: 'default' | 'dashboard'
 }
 
 function PageHeader({
@@ -13,9 +14,10 @@ function PageHeader({
   title,
   description,
   action,
+  variant = 'default',
 }: PageHeaderProps) {
   return (
-    <header className="shared-page-header">
+    <header className={`shared-page-header shared-page-header--${variant}`}>
       <div className="shared-page-header-content">
         <span className="shared-page-header-label">
           {eyebrow}

@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import type { Product } from '../../../types/product'
 
 import type {
   FormData,
   FormItem,
-} from '../components/OrderForm'
+} from '../types/orderForm'
 
 function useOrderForm(products: Product[]) {
   const [formData, setFormData] = useState<FormData>({
@@ -18,10 +18,9 @@ function useOrderForm(products: Product[]) {
         quantity: '1',
       },
     ],
-    status: 'pending',
   })
 
-  const resetFormData = () => {
+  const resetFormData = useCallback(() => {
     setFormData({
       type: 'mesa',
       table_id: '',
@@ -32,11 +31,10 @@ function useOrderForm(products: Product[]) {
           quantity: '1',
         },
       ],
-      status: 'pending',
     })
-  }
+  }, [])
 
-  const handleFormChange = (
+  const handleFormChange = useCallback((
     field: keyof FormData,
     value: string
   ) => {
@@ -44,7 +42,7 @@ function useOrderForm(products: Product[]) {
       ...current,
       [field]: value,
     }))
-  }
+  }, [])
 
   const handleItemChange = (
     index: number,
@@ -59,34 +57,6 @@ function useOrderForm(products: Product[]) {
           : item
       ),
     }))
-  }
-
-  const addItem = () => {
-    setFormData((current) => ({
-      ...current,
-      items: [
-        ...current.items,
-        {
-          product_id: '',
-          quantity: '1',
-        },
-      ],
-    }))
-  }
-
-  const removeItem = (index: number) => {
-    setFormData((current) => {
-      if (current.items.length === 1) {
-        return current
-      }
-
-      return {
-        ...current,
-        items: current.items.filter(
-          (_, itemIndex) => itemIndex !== index
-        ),
-      }
-    })
   }
 
   const getFormTotal = () => {
@@ -115,11 +85,15 @@ function useOrderForm(products: Product[]) {
       return false
     }
 
-    const invalidItem = formData.items.some(
-      (item) =>
+    const invalidItem = formData.items.some((item) => {
+      const quantity = Number(item.quantity)
+
+      return (
         !item.product_id ||
-        Number(item.quantity) < 1
-    )
+        !Number.isInteger(quantity) ||
+        quantity < 1
+      )
+    })
 
     if (invalidItem) {
       setError(
@@ -137,8 +111,6 @@ function useOrderForm(products: Product[]) {
     resetFormData,
     handleFormChange,
     handleItemChange,
-    addItem,
-    removeItem,
     getFormTotal,
     validateItems,
   }

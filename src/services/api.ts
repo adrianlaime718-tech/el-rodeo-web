@@ -16,12 +16,34 @@ function authHeaders(): HeadersInit {
   }
 }
 
+async function handleApiError(
+  response: Response,
+  fallbackMessage: string
+): Promise<never> {
+  const data = await response.json().catch(() => null)
+
+  throw new Error(data?.message || fallbackMessage)
+}
+
 interface ProductsResponse {
   data: Product[]
 }
 
 interface CategoriesResponse {
   data: Category[]
+}
+
+export interface DashboardData {
+  orders_count: number
+  pending_count: number
+  completed_count: number
+  paid_count: number
+  total_sales: number | string
+  recent_orders: Order[]
+}
+
+interface DashboardResponse {
+  data: DashboardData
 }
 
 interface OrdersResponse {
@@ -259,8 +281,7 @@ export async function createUser(
   })
 
   if (!response.ok) {
-    const data = await response.json().catch(() => null)
-    throw new Error(data?.message || 'Error al crear el usuario')
+    await handleApiError(response, 'Error al crear el usuario')
   }
 
   const result = await response.json()
@@ -284,8 +305,7 @@ export async function updateUser(
   })
 
   if (!response.ok) {
-    const data = await response.json().catch(() => null)
-    throw new Error(data?.message || 'Error al actualizar el usuario')
+    await handleApiError(response, 'Error al actualizar el usuario')
   }
 
   const result = await response.json()
@@ -302,10 +322,24 @@ export async function getOrders(): Promise<Order[]> {
   })
 
   if (!response.ok) {
-    throw new Error('Error al obtener los pedidos')
+    await handleApiError(response, 'Error al obtener los pedidos')
   }
 
   const result: OrdersResponse = await response.json()
+  return result.data
+}
+
+export async function getDashboard(): Promise<DashboardData> {
+  const response = await fetch(`${API_URL}/dashboard`, {
+    headers: authHeaders(),
+  })
+
+  if (!response.ok) {
+    throw new Error('Error al obtener los datos del dashboard')
+  }
+
+  const result: DashboardResponse = await response.json()
+
   return result.data
 }
 
@@ -325,27 +359,45 @@ export async function createOrder(order: {
   })
 
   if (!response.ok) {
-    throw new Error('Error al crear el pedido')
+    await handleApiError(response, 'Error al crear el pedido')
   }
 
   const result = await response.json()
   return result.data
 }
 
-export async function updateOrder(
-  id: number,
-  order: {
-    status?: Order['status']
-  }
+export async function updateOrderItemPreparation(
+  itemId: number,
+  preparation_status: 'pending' | 'preparing' | 'completed'
 ): Promise<Order> {
-  const response = await fetch(`${API_URL}/orders/${id}`, {
-    method: 'PUT',
-    headers: authHeaders(),
-    body: JSON.stringify(order),
-  })
+  const response = await fetch(
+    `${API_URL}/order-items/${itemId}/preparation`,
+    {
+      method: 'PATCH',
+      headers: authHeaders(),
+      body: JSON.stringify({ preparation_status }),
+    }
+  )
 
   if (!response.ok) {
-    throw new Error('Error al actualizar el pedido')
+    await handleApiError(response, 'No se pudo actualizar la preparación del producto')
+  }
+
+  const result = await response.json()
+  return result.data
+}
+
+export async function cancelOrder(orderId: number): Promise<Order> {
+  const response = await fetch(
+    `${API_URL}/orders/${orderId}/cancel`,
+    {
+      method: 'PATCH',
+      headers: authHeaders(),
+    }
+  )
+
+  if (!response.ok) {
+    await handleApiError(response, 'No se pudo cancelar el pedido')
   }
 
   const result = await response.json()
@@ -366,7 +418,7 @@ export async function updateOrderItems(
   })
 
   if (!response.ok) {
-    throw new Error('Error al actualizar los productos del pedido')
+    await handleApiError(response, 'Error al actualizar los productos del pedido')
   }
 
   const result = await response.json()
@@ -380,7 +432,7 @@ export async function deleteOrder(id: number): Promise<void> {
   })
 
   if (!response.ok) {
-    throw new Error('Error al eliminar el pedido')
+    await handleApiError(response, 'Error al eliminar el pedido')
   }
 }
 
@@ -400,11 +452,7 @@ export async function registerPayment(
     }
   )
 
-  const result = await response.json().catch(() => null)
-
   if (!response.ok) {
-    throw new Error(
-      result?.message || 'No se pudo registrar el pago'
-    )
+    await handleApiError(response, 'No se pudo registrar el pago')
   }
 }

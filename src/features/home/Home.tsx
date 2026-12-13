@@ -21,12 +21,12 @@ const roleLabels: Record<string, string> = {
 function Home() {
 
   const {
-    orders,
+    ordersCount,
     loading,
     error,
-    pendingOrders,
-    completedOrders,
-    paidOrders,
+    pendingCount,
+    completedCount,
+    paidCount,
     totalSales,
     recentOrders,
   } = useDashboard()
@@ -120,12 +120,12 @@ function Home() {
 
       <DashboardStats
         loading={loading}
-        ordersCount={orders.length}
+        ordersCount={ordersCount}
         canSeeSales={canSeeSales}
         totalSales={totalSales}
-        paidCount={paidOrders.length}
-        pendingCount={pendingOrders.length}
-        completedCount={completedOrders.length}
+        paidCount={paidCount}
+        pendingCount={pendingCount}
+        completedCount={completedCount}
       />
 
       <div className="dashboard-content-grid">

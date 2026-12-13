@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import PaymentForm from './components/PaymentForm'
-import OrderForm from './components/OrderForm'
 import OrderCard from './components/OrderCard'
 import Modal from '../../components/ui/Modal'
 import OrderPOS from './components/OrderPOS'
@@ -25,7 +25,9 @@ interface AuthUser {
 
 function Orders() {
 
-  const [showForm, setShowForm] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+
   const [editingOrderId, setEditingOrderId] = useState<number | null>(null)
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -33,7 +35,9 @@ function Orders() {
   const [paymentFilter, setPaymentFilter] = useState('all')
   const [typeFilter, setTypeFilter] = useState('all')
 
-  const [view, setView] = useState<'list' | 'pos'>('list')
+  const [view, setView] = useState<'list' | 'pos' | 'payment'>('list')
+  const [selectedPaymentOrder, setSelectedPaymentOrder] =
+    useState<Order | null>(null)
 
   const storedUser = localStorage.getItem('user')
 
@@ -52,7 +56,6 @@ function Orders() {
     role === 'admin' ||
     role === 'mesero' ||
     role === 'cajero'
-  const canChangeStatus = role === 'admin' || role === 'cocina'
 
   const {
     orders,
@@ -87,16 +90,152 @@ function Orders() {
     resetFormData,
     handleFormChange,
     handleItemChange,
-    addItem,
-    removeItem,
     getFormTotal,
     validateItems,
   } = useOrderForm(products)
 
+  useEffect(() => {
+    const navigationState = location.state as {
+      mode?: string
+      tableId?: number
+      orderId?: number
+    } | null
+
+    if (navigationState?.mode === 'create') {
+      if (!navigationState.tableId) return
+
+      resetFormData()
+
+      setFormData((current) => ({
+        ...current,
+        type: 'mesa',
+        table_id: String(navigationState.tableId),
+        customer_name: '',
+      }))
+
+      setEditingOrderId(null)
+      setError('')
+      setView('pos')
+
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      })
+
+      return
+    }
+
+    if (
+      navigationState?.mode !== 'edit' &&
+      navigationState?.mode !== 'payment'
+    ) {
+      return
+    }
+
+    if (loading) return
+
+    const order = orders.find(
+      (current) => current.id === navigationState.orderId
+    )
+
+    if (navigationState.mode === 'payment') {
+      const canPay = role === 'admin' || role === 'cajero'
+
+      if (
+        !order ||
+        !canPay ||
+        order.payment_status !== 'pending' ||
+        order.status === 'cancelled'
+      ) {
+        setError(
+          'Este pedido no existe o ya no cumple las condiciones para cobrarlo.'
+        )
+
+        navigate(`${location.pathname}${location.search}`, {
+          replace: true,
+          state: null,
+        })
+
+        return
+      }
+
+      setSelectedPaymentOrder(order)
+      setEditingOrderId(null)
+      setError('')
+      setView('payment')
+
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      })
+
+      return
+    }
+
+    const canEdit =
+      role === 'admin' ||
+      role === 'mesero' ||
+      role === 'cajero'
+
+    if (
+      !order ||
+      !canEdit ||
+      order.payment_status !== 'pending' ||
+      order.status !== 'pending'
+    ) {
+      setError(
+        'Este pedido no existe o ya no cumple las condiciones para editarse.'
+      )
+
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: null,
+      })
+
+      return
+    }
+
+    setFormData({
+      type: order.type === 'para_llevar' ? 'para_llevar' : 'mesa',
+      table_id: order.table?.id ? String(order.table.id) : '',
+      customer_name: order.customer_name ?? '',
+      items: order.items.map((item) => ({
+        product_id: item.product ? String(item.product.id) : '',
+        quantity: String(item.quantity),
+      })),
+    })
+
+    setEditingOrderId(order.id)
+    setError('')
+    setView('pos')
+
+    navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: null,
+    })
+  }, [
+    location.key,
+    location.pathname,
+    location.search,
+    location.state,
+    loading,
+    orders,
+    role,
+    navigate,
+    resetFormData,
+    setFormData,
+    setError,
+  ])
+
+
   const resetForm = () => {
     resetFormData()
     setEditingOrderId(null)
-    setShowForm(false)
+    setSelectedPaymentOrder(null)
+    setShowPaymentForm(false)
+    setPaymentOrder(null)
+    setPaymentMethod('cash')
+    setReceivedAmount('')
     setView('list')
     setError('')
   }
@@ -205,17 +344,11 @@ function Orders() {
       return
     }
 
-    /*
+        /*
      * EDITAR PEDIDO
      *
-     * Los productos se modifican mediante:
-     * PUT /orders/{id}/items
-     *
-     * El estado se modifica mediante:
-     * PUT /orders/{id}
-     *
-     * No enviamos type, table_id ni customer_name
-     * porque UpdateOrderRequest solamente acepta status.
+     * Solo se modifican los productos y sus cantidades.
+     * El estado de preparación se gestiona por producto desde Cocina.
      */
 
     try {
@@ -229,42 +362,20 @@ function Orders() {
       }
 
       const canUpdateItems =
-        (role === 'admin' || role === 'mesero') &&
-        currentOrder.payment_status !== 'paid' &&
+        (role === 'admin' || role === 'mesero' || role === 'cajero') &&
+        currentOrder.payment_status === 'pending' &&
         currentOrder.status === 'pending'
-
-      const canUpdateStatus =
-        (role === 'admin' || role === 'cocina') &&
-        (currentOrder.status === 'pending' ||
-          currentOrder.status === 'confirmed')
-
-      let itemsToUpdate:
-        | { product_id: number; quantity: number }[]
-        | undefined
-
-      let statusToUpdate: string | undefined
 
       if (canUpdateItems) {
         if (!validateItems(setError)) return
 
-        itemsToUpdate = formData.items.map((item) => ({
+        const itemsToUpdate = formData.items.map((item) => ({
           product_id: Number(item.product_id),
           quantity: Number(item.quantity),
         }))
-      }
 
-      if (
-        canUpdateStatus &&
-        formData.status !== currentOrder.status
-      ) {
-        statusToUpdate = formData.status
+        await updateExistingOrder(editingOrderId, itemsToUpdate)
       }
-
-      await updateExistingOrder(
-        editingOrderId,
-        itemsToUpdate,
-        statusToUpdate
-      )
 
       resetForm()
     } catch {
@@ -290,65 +401,52 @@ function Orders() {
   }
 
   const handleEditOrder = (order: Order) => {
-    const canEditItems =
-      (role === 'admin' || role === 'mesero') &&
-      order.payment_status !== 'paid' &&
+    const canEdit =
+      (role === 'admin' || role === 'mesero' || role === 'cajero') &&
+      order.payment_status === 'pending' &&
       order.status === 'pending'
 
-    const canChangeThisStatus =
-      (role === 'admin' || role === 'cocina') &&
-      (order.status === 'pending' ||
-        order.status === 'confirmed')
-
-    if (!canEditItems && !canChangeThisStatus) {
+    if (!canEdit) {
       setError('Este pedido ya no puede ser modificado.')
       return
     }
 
-    setEditingOrderId(order.id)
-
     setFormData({
-      type:
-        order.type === 'para_llevar'
-          ? 'para_llevar'
-          : 'mesa',
-      table_id:
-        order.table?.id
-          ? String(order.table.id)
-          : '',
-      customer_name:
-        order.customer_name ?? '',
+      type: order.type === 'para_llevar' ? 'para_llevar' : 'mesa',
+      table_id: order.table?.id ? String(order.table.id) : '',
+      customer_name: order.customer_name ?? '',
       items: order.items.map((item) => ({
-        product_id:
-          item.product
-            ? String(item.product.id)
-            : '',
+        product_id: item.product ? String(item.product.id) : '',
         quantity: String(item.quantity),
       })),
-      status: order.status,
     })
 
-    setShowForm(true)
+    setEditingOrderId(order.id)
     setError('')
+    setView('pos')
+  }
+
+  const handleOpenPaymentPOS = (order: Order) => {
+    if (role !== 'admin' && role !== 'cajero') return
+    if (order.payment_status === 'paid') return
+    if (order.status === 'cancelled') return
+
+    setSelectedPaymentOrder(order)
+    setError('')
+    setView('payment')
+  }
+
+  const handleRegisterPaymentFromPOS = async () => {
+    const success = await handleRegisterPayment()
+
+    if (success && view === 'payment') {
+      setSelectedPaymentOrder(null)
+      setEditingOrderId(null)
+      setView('list')
+    }
   }
 
   const isEditing = editingOrderId !== null
-
-  const editingOrder = orders.find(
-    (order) => order.id === editingOrderId
-  )
-
-  const canEditItems =
-    !isEditing ||
-    (
-      !!editingOrder &&
-      editingOrder.payment_status !== 'paid' &&
-      (role === 'admin' || role === 'mesero') &&
-      editingOrder.status === 'pending'
-    )
-
-  const canEditStatus =
-    isEditing && canChangeStatus
 
   const activeOrdersCount = orders.filter(
     (order) =>
@@ -403,70 +501,81 @@ function Orders() {
     )
   })
 
-  if (view === 'pos') {
+  if (view === 'pos' || view === 'payment') {
     return (
-      <OrderPOS
-        products={products}
-        tables={tables}
-        formData={formData}
-        error={error}
-        onTypeChange={(type) => {
-          setFormData((current) => ({
-            ...current,
-            type,
-            table_id: type === 'mesa' ? current.table_id : '',
-            customer_name:
-              type === 'para_llevar' ? current.customer_name : '',
-          }))
-        }}
-        onTableChange={(value) =>
-          handleFormChange('table_id', value)
-        }
-        onCustomerChange={(value) =>
-          handleFormChange('customer_name', value)
-        }
-        onAddProduct={handleAddProductToPOS}
-        onQuantityChange={(index, value) =>
-          handleItemChange(index, 'quantity', value)
-        }
-        onRemoveItem={handleRemovePOSItem}
-        getFormTotal={getFormTotal}
-        onCancel={resetForm}
-        onSave={handleSaveOrder}
-      />
+      <>
+        <OrderPOS
+          isEditing={isEditing}
+          orderId={editingOrderId}
+          products={products}
+          tables={tables}
+          formData={formData}
+          error={error}
+          onTypeChange={(type) => {
+            setFormData((current) => ({
+              ...current,
+              type,
+              table_id: type === 'mesa' ? current.table_id : '',
+              customer_name:
+                type === 'para_llevar' ? current.customer_name : '',
+            }))
+          }}
+          onTableChange={(value) =>
+            handleFormChange('table_id', value)
+          }
+          onCustomerChange={(value) =>
+            handleFormChange('customer_name', value)
+          }
+          onAddProduct={handleAddProductToPOS}
+          onQuantityChange={(index, value) =>
+            handleItemChange(index, 'quantity', value)
+          }
+          onRemoveItem={handleRemovePOSItem}
+          getFormTotal={getFormTotal}
+          onCancel={resetForm}
+          onSave={handleSaveOrder}
+          isPaymentMode={view === 'payment'}
+          paymentOrder={selectedPaymentOrder}
+          onPay={handleOpenPayment}
+        />
+
+        {showPaymentForm && paymentOrder && (
+          <Modal
+            title={`Cobrar pedido #${paymentOrder.id}`}
+            onClose={() => {
+              setShowPaymentForm(false)
+              setPaymentOrder(null)
+              setReceivedAmount('')
+              setError('')
+            }}
+          >
+            {error && (
+              <p className="error-message">{error}</p>
+            )}
+
+            <PaymentForm
+              order={paymentOrder}
+              paymentMethod={paymentMethod}
+              receivedAmount={receivedAmount}
+              processingPayment={processingPayment}
+              onMethodChange={setPaymentMethod}
+              onReceivedAmountChange={setReceivedAmount}
+              onCancel={() => {
+                setShowPaymentForm(false)
+                setPaymentOrder(null)
+                setReceivedAmount('')
+                setError('')
+              }}
+              onSubmit={handleRegisterPaymentFromPOS}
+            />
+          </Modal>
+        )}
+      </>
     )
   }
 
   return (
     <section className="page orders">
-      {/* <div className="page-header orders-header">
-        <div>
-          <span className="page-label orders-label">
-            GESTIÓN DE PEDIDOS
-          </span>
-
-          <h1>Pedidos</h1>
-
-          <p>
-            Administra los pedidos registrados en el restaurante.
-          </p>
-        </div>
-
-        {canCreate && (
-          <Button
-            type="button"
-            onClick={() => {
-              resetFormData()
-              setEditingOrderId(null)
-              setShowForm(false)
-              setError('')
-              setView('pos')
-            }}
-          >
-            + Nuevo pedido
-          </Button>
-        )}
-      </div> */}
       <PageHeader
         eyebrow="GESTIÓN DE PEDIDOS"
         title="Pedidos"
@@ -478,7 +587,6 @@ function Orders() {
               onClick={() => {
                 resetFormData()
                 setEditingOrderId(null)
-                setShowForm(false)
                 setError('')
                 setView('pos')
               }}
@@ -649,54 +757,11 @@ function Orders() {
         </Modal>
       )}
 
-
-      {showForm && (
-        <Modal
-          title={isEditing ? 'Editar pedido' : 'Nuevo pedido'}
-          eyebrow="PEDIDOS"
-          onClose={resetForm}
-          maxWidth={580}
-        >
-          {error && (
-            <p className="error-message">
-              {error}
-            </p>
-          )}
-
-          <OrderForm
-            formData={formData}
-            products={products}
-            tables={tables}
-            isEditing={isEditing}
-            canEditItems={canEditItems}
-            canEditStatus={canEditStatus}
-            role={role}
-            onFormChange={handleFormChange}
-            onTypeChange={(type) => {
-              setFormData((current) => ({
-                ...current,
-                type,
-                table_id: type === 'mesa' ? current.table_id : '',
-                customer_name:
-                  type === 'para_llevar' ? current.customer_name : '',
-              }))
-            }}
-            onItemChange={handleItemChange}
-            onAddItem={addItem}
-            onRemoveItem={removeItem}
-            getFormTotal={getFormTotal}
-            onCancel={resetForm}
-            onSave={handleSaveOrder}
-          />
-        </Modal>
-      )}
-
-
       {loading && (
         <p>Cargando pedidos...</p>
       )}
 
-      {error && !showForm && !showPaymentForm && (
+      {error && !showPaymentForm && (
         <p className="error-message">
           {error}
         </p>
@@ -709,7 +774,7 @@ function Orders() {
               key={order.id}
               order={order}
               role={role}
-              onPay={handleOpenPayment}
+              onPay={handleOpenPaymentPOS}
               onEdit={handleEditOrder}
               onDelete={handleDeleteOrder}
             />

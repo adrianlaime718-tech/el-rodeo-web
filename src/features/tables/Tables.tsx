@@ -33,13 +33,6 @@ function Tables() {
 
   return (
     <section className="tables-page">
-      {/* <header className="tables-header">
-        <div>
-          <span className="tables-eyebrow">ADMINISTRACIÓN</span>
-          <h2>Mesas</h2>
-          <p>Administra las mesas disponibles en el restaurante.</p>
-        </div>
-      </header> */}
       <PageHeader
         eyebrow="ADMINISTRACIÓN"
         title="Mesas"

@@ -4,11 +4,14 @@ import Button from '../../../components/ui/Button'
 import type { Product } from '../../../types/product'
 import type { Table } from '../../../types/table'
 import PageHeader from '../../../components/ui/PageHeader'
+import type { Order } from '../../../types/order'
 
-import type { FormData } from './OrderForm'
+import type { FormData } from '../types/orderForm'
 import './OrderPOS.css'
 
 interface OrderPOSProps {
+  isEditing: boolean
+  orderId: number | null
   products: Product[]
   tables: Table[]
   formData: FormData
@@ -22,9 +25,14 @@ interface OrderPOSProps {
   getFormTotal: () => number
   onCancel: () => void
   onSave: () => void
+  isPaymentMode: boolean
+  paymentOrder: Order | null
+  onPay: (order: Order) => void
 }
 
 function OrderPOS({
+  isEditing,
+  orderId,
   products,
   tables,
   formData,
@@ -38,6 +46,9 @@ function OrderPOS({
   getFormTotal,
   onCancel,
   onSave,
+  isPaymentMode,
+  paymentOrder,
+  onPay,
 }: OrderPOSProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -91,23 +102,133 @@ function OrderPOS({
     0
   )
 
+  if (isPaymentMode && paymentOrder) {
+    const canPay =
+      paymentOrder.payment_status !== 'paid' &&
+      paymentOrder.status !== 'cancelled'
+
+    return (
+      <section className="page order-pos">
+        <PageHeader
+          eyebrow="PUNTO DE VENTA"
+          title={`Cobrar pedido #${paymentOrder.id}`}
+          description="Revisa los productos y registra el pago del pedido."
+          action={
+            <Button variant="secondary" onClick={onCancel}>
+              Volver a pedidos
+            </Button>
+          }
+        />
+
+        {error && (
+          <div className="order-pos-error" role="alert">
+            {error}
+          </div>
+        )}
+
+        <div className="order-pos-layout">
+          <main className="order-pos-catalog">
+            <div className="order-pos-catalog-header">
+              <div>
+                <h2>Detalle del pedido</h2>
+                <p>
+                  {paymentOrder.type === 'mesa'
+                    ? `Consumo en ${paymentOrder.table?.name ?? 'mesa no asignada'}`
+                    : `Para llevar · ${paymentOrder.customer_name ?? 'Sin cliente'}`}
+                </p>
+              </div>
+            </div>
+
+            <div className="order-pos-cart-items">
+              <h3>Productos</h3>
+
+              {paymentOrder.items.map((item) => (
+                <div className="order-pos-cart-item" key={item.id}>
+                  <div className="order-pos-cart-item-info">
+                    <strong>
+                      {item.product?.name ?? 'Producto'}
+                    </strong>
+                    <small>
+                      Bs. {Number(item.unit_price).toFixed(2)} c/u
+                    </small>
+                  </div>
+
+                  <span className="order-pos-quantity">
+                    Cantidad: {item.quantity}
+                  </span>
+
+                  <strong className="order-pos-item-subtotal">
+                    Bs. {Number(item.subtotal).toFixed(2)}
+                  </strong>
+                </div>
+              ))}
+            </div>
+          </main>
+
+          <aside className="order-pos-cart">
+            <div className="order-pos-cart-header">
+              <div>
+                <h2>Resumen del pedido</h2>
+                <p>Pedido #{paymentOrder.id}</p>
+              </div>
+
+              <span className="order-pos-cart-icon" aria-hidden="true">
+                💳
+              </span>
+            </div>
+
+            <div className="order-pos-cart-settings">
+              <span>Modalidad</span>
+              <strong>
+                {paymentOrder.type === 'mesa' ? 'En restaurante' : 'Para llevar'}
+              </strong>
+
+              <span>Estado de preparación</span>
+              <strong>{paymentOrder.status}</strong>
+
+              <span>Estado del pago</span>
+              <strong>
+                {paymentOrder.payment_status === 'paid'
+                  ? 'Pagado'
+                  : 'Pendiente de pago'}
+              </strong>
+            </div>
+
+            <div className="order-pos-cart-footer">
+              <div className="order-pos-total">
+                <span>Total a cobrar</span>
+                <strong>
+                  Bs. {Number(paymentOrder.total).toFixed(2)}
+                </strong>
+              </div>
+
+              <Button
+                onClick={() => onPay(paymentOrder)}
+                disabled={!canPay}
+              >
+                {canPay ? 'Registrar pago' : 'Pedido no disponible para cobro'}
+              </Button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="page order-pos">
-      {/* <header className="order-pos-header">
-        <div>
-          <span className="page-label">PUNTO DE VENTA</span>
-          <h1>Nuevo pedido</h1>
-          <p>Selecciona los productos y configura el pedido.</p>
-        </div>
-
-        <Button variant="secondary" onClick={onCancel}>
-          Volver a pedidos
-        </Button>
-      </header> */}
       <PageHeader
         eyebrow="PUNTO DE VENTA"
-        title="Nuevo pedido"
-        description="Selecciona los productos y configura el pedido."
+        title={
+          isEditing
+            ? `Editar pedido #${orderId}`
+            : 'Nuevo pedido'
+        }
+        description={
+          isEditing
+            ? 'Modifica los productos y cantidades del pedido.'
+            : 'Selecciona los productos y configura el pedido.'
+        }
         action={
           <Button variant="secondary" onClick={onCancel}>
             Volver a pedidos
@@ -206,7 +327,7 @@ function OrderPOS({
         <aside className="order-pos-cart">
           <div className="order-pos-cart-header">
             <div>
-              <h2>Pedido actual</h2>
+              <h2>{isEditing ? `Pedido #${orderId}` : 'Pedido actual'}</h2>
               <p>{totalQuantity} unidades seleccionadas</p>
             </div>
 
@@ -221,6 +342,7 @@ function OrderPOS({
             <select
               id="pos-order-type"
               value={formData.type}
+              disabled={isEditing}
               onChange={(event) =>
                 onTypeChange(event.target.value as 'mesa' | 'para_llevar')
               }
@@ -234,6 +356,7 @@ function OrderPOS({
                 <label htmlFor="pos-table">Mesa</label>
                 <select
                   id="pos-table"
+                  disabled={isEditing}
                   value={formData.table_id}
                   onChange={(event) => onTableChange(event.target.value)}
                 >
@@ -255,6 +378,7 @@ function OrderPOS({
                   type="text"
                   placeholder="Nombre del cliente"
                   value={formData.customer_name}
+                  disabled={isEditing}
                   onChange={(event) =>
                     onCustomerChange(event.target.value)
                   }
@@ -340,7 +464,7 @@ function OrderPOS({
               onClick={onSave}
               disabled={cartItems.length === 0}
             >
-              Registrar pedido
+              {isEditing ? 'Guardar cambios' : 'Registrar pedido'}
             </Button>
 
             <button

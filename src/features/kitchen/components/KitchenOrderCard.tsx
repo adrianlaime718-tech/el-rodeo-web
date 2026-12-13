@@ -1,22 +1,31 @@
-import type { Order } from '../../../types/order'
+import { useState } from 'react'
+
+import type { Order, PreparationStatus } from '../../../types/order'
 
 import Button from '../../../components/ui/Button'
 
 interface KitchenOrderCardProps {
   order: Order
-  onChangeStatus: (
-    orderId: number,
-    status: Order['status']
+  onChangeItemPreparation: (
+    itemId: number,
+    status: PreparationStatus
   ) => Promise<void>
+  onCancelOrder: (orderId: number) => Promise<void>
 }
 
 function KitchenOrderCard({
   order,
-  onChangeStatus,
+  onChangeItemPreparation,
+  onCancelOrder,
 }: KitchenOrderCardProps) {
+  const [processingItems, setProcessingItems] = useState<number[]>([])
+  const [isCancelling, setIsCancelling] = useState(false)
+
+  const hasCompletedItems = order.items.some(
+    (item) => item.preparation_status === 'completed'
+  )
+
   const createdAt = new Date(order.created_at)
-  console.log('Fecha del pedido:', order.created_at)
-  console.log('Fecha interpretada:', createdAt)
 
   const elapsedMinutes = Math.max(
     0,
@@ -30,21 +39,35 @@ function KitchenOrderCard({
         ? `${Math.floor(elapsedMinutes / 60)} h ${elapsedMinutes % 60} min`
         : `${Math.floor(elapsedMinutes / 1440)} d ${Math.floor((elapsedMinutes % 1440) / 60)} h`
 
-  const isPending = order.status === 'pending'
-  const isConfirmed = order.status === 'confirmed'
+  const handleCancel = async () => {
+    const confirmed = window.confirm(
+      `¿Estás seguro de cancelar el pedido #${order.id}?`
+    )
 
-  const handleAction = async (status: Order['status']) => {
-    if (status === 'cancelled') {
-      const confirmed = window.confirm(
-        `¿Estás seguro de cancelar el pedido #${order.id}?`
-      )
+    if (!confirmed) return
 
-      if (!confirmed) {
-        return
-      }
+    setIsCancelling(true)
+
+    try {
+      await onCancelOrder(order.id)
+    } finally {
+      setIsCancelling(false)
     }
+  }
 
-    await onChangeStatus(order.id, status)
+  const handlePreparation = async (
+    itemId: number,
+    status: PreparationStatus
+  ) => {
+    setProcessingItems((current) => [...current, itemId])
+
+    try {
+      await onChangeItemPreparation(itemId, status)
+    } finally {
+      setProcessingItems((current) =>
+        current.filter((id) => id !== itemId)
+      )
+    }
   }
 
   return (
@@ -73,47 +96,68 @@ function KitchenOrderCard({
       </div>
 
       <div className="kitchen-order-items">
-        {order.items.map((item) => (
-          <div key={item.id} className="kitchen-order-item">
-            <strong>{item.quantity} ×</strong>
-            <span>{item.product?.name ?? 'Producto no disponible'}</span>
-          </div>
-        ))}
+        {order.items.map((item) => {
+          const isProcessing = processingItems.includes(item.id)
+
+          return (
+            <div key={item.id} className="kitchen-order-item">
+              <div>
+                <strong>{item.quantity} ×</strong>
+                <span>{item.product?.name ?? 'Producto no disponible'}</span>
+
+                <small>
+                  {item.preparation_status === 'pending'
+                    ? 'Pendiente'
+                    : item.preparation_status === 'preparing'
+                      ? 'En preparación'
+                      : 'Completado'}
+                </small>
+              </div>
+
+              <div className="kitchen-item-actions">
+                {item.preparation_status === 'pending' && (
+                  <Button
+                    disabled={isProcessing}
+                    onClick={() => handlePreparation(item.id, 'preparing')}
+                  >
+                    {isProcessing ? 'Procesando...' : 'Iniciar'}
+                  </Button>
+                )}
+
+                {item.preparation_status === 'preparing' && (
+                  <Button
+                    variant="success"
+                    disabled={isProcessing}
+                    onClick={() => handlePreparation(item.id, 'completed')}
+                  >
+                    {isProcessing ? 'Procesando...' : 'Completar'}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       <div className="kitchen-order-actions">
-        {isPending && (
+        {(order.status === 'pending' || order.status === 'confirmed') && (
           <Button
-            // className="kitchen-button confirm"
-            onClick={() => handleAction('confirmed')}
-          >
-            Confirmar
-          </Button>
-        )}
-
-        {isConfirmed && (
-          <Button
-            // className="kitchen-button complete"
-            variant="success"
-            onClick={() => handleAction('completed')}
-          >
-            Completar
-          </Button>
-        )}
-
-        {(isPending || isConfirmed) && (
-          <Button
-            // className="kitchen-button cancel"
             variant="danger"
-            disabled={order.payment_status === 'paid'}
+            disabled={
+              order.payment_status === 'paid' ||
+              hasCompletedItems ||
+              isCancelling
+            }
             title={
               order.payment_status === 'paid'
                 ? 'No se puede cancelar un pedido pagado'
-                : 'Cancelar pedido'
+                : hasCompletedItems
+                  ? 'No se puede cancelar un pedido que tiene productos completados'
+                  : 'Cancelar pedido'
             }
-            onClick={() => handleAction('cancelled')}
+            onClick={handleCancel}
           >
-            Cancelar
+            {isCancelling ? 'Cancelando...' : 'Cancelar pedido'}
           </Button>
         )}
       </div>

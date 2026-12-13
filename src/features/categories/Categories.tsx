@@ -3,9 +3,7 @@ import useCategories from './hooks/useCategories'
 import CategoryStats from './components/CategoryStats'
 import CategoryFilters from './components/CategoryFilters'
 import CategoryTable from './components/CategoryTable'
-// import CategoryTable from './components/CategoryTableOld'
 import CategoryForm from './components/CategoryForm'
-// import CategoryForm from './components/CategoryFormOld'
 import Button from '../../components/ui/Button'
 import PageHeader from '../../components/ui/PageHeader'
 
@@ -37,26 +35,6 @@ function Categories() {
 
   return (
     <section className="page categories">
-      {/* <header className="categories-header">
-        <div>
-          <span className="categories-label">
-            GESTIÓN DEL RESTAURANTE
-          </span>
-
-          <h1>Categorías</h1>
-
-          <p>
-            Organiza y administra las categorías del catálogo de El Rodeo.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          onClick={openCreateForm}
-        >
-          + Nuevo categoría
-        </Button>
-      </header> */}
       <PageHeader
         eyebrow="GESTIÓN DEL RESTAURANTE"
         title="Categorías"

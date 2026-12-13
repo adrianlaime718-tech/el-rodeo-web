@@ -1,41 +1,4 @@
-.home {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
 /* Bienvenida */
-
-.dashboard-welcome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 30px 34px;
-  background: #fff;
-  border: 1px solid #e9e9e9;
-  border-radius: 16px;
-}
-
-.dashboard-eyebrow {
-  color: #a7862e;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-}
-
-.dashboard-welcome h1 {
-  margin: 9px 0 7px;
-  color: #242424;
-  font-size: 27px;
-  font-weight: 750;
-}
-
-.dashboard-welcome p {
-  margin: 0;
-  color: #777;
-  font-size: 14px;
-}
 
 .dashboard-date {
   display: flex;
@@ -91,7 +54,7 @@
   padding: 21px 18px;
   background: #fff;
   border: 1px solid #e9e9e9;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
 }
 
 .stat-icon {
@@ -169,7 +132,7 @@
   padding: 23px;
   background: #fff;
   border: 1px solid #e9e9e9;
-  border-radius: 15px;
+  border-radius: var(--radius-lg);
 }
 
 .dashboard-panel-header {
@@ -399,15 +362,6 @@
 }
 
 @media (max-width: 650px) {
-  .dashboard-welcome {
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 23px;
-  }
-
-  .dashboard-welcome h1 {
-    font-size: 22px;
-  }
 
   .dashboard-date {
     align-items: flex-start;

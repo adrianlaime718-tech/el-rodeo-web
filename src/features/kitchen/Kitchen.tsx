@@ -9,7 +9,8 @@ function Kitchen() {
     orders,
     loading,
     error,
-    changeOrderStatus,
+    changeItemPreparation,
+    cancelKitchenOrder,
   } = useKitchenOrders()
 
   const pendingOrders = orders.filter(
@@ -22,10 +23,6 @@ function Kitchen() {
 
   if (loading) {
     return (
-      // <section className="page">
-      //   <h2>Panel de cocina</h2>
-      //   <p>Cargando pedidos...</p>
-      // </section>
       <section className="page">
         <PageHeader
           eyebrow="EL RODEO"
@@ -39,13 +36,6 @@ function Kitchen() {
 
   return (
     <section className="page">
-      {/* <div className="page-header">
-        <div>
-          <span className="page-label">EL RODEO</span>
-          <h2>Panel de cocina</h2>
-          <p>Gestión y seguimiento de pedidos.</p>
-        </div>
-      </div> */}
       <PageHeader
         eyebrow="EL RODEO"
         title="Panel de cocina"
@@ -77,7 +67,8 @@ function Kitchen() {
                 <KitchenOrderCard
                   key={order.id}
                   order={order}
-                  onChangeStatus={changeOrderStatus}
+                  onChangeItemPreparation={changeItemPreparation}
+                  onCancelOrder={cancelKitchenOrder}
                 />
               ))
             )}
@@ -102,7 +93,8 @@ function Kitchen() {
                 <KitchenOrderCard
                   key={order.id}
                   order={order}
-                  onChangeStatus={changeOrderStatus}
+                  onChangeItemPreparation={changeItemPreparation}
+                  onCancelOrder={cancelKitchenOrder}
                 />
               ))
             )}

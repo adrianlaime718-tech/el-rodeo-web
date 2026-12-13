@@ -1,14 +1,28 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getOrders, updateOrder } from '../../../services/api'
-import type { Order } from '../../../types/order'
+import {
+  cancelOrder,
+  getOrders,
+  updateOrderItemPreparation,
+} from '../../../services/api'
+
+import type {
+  Order,
+  PreparationStatus,
+} from '../../../types/order'
 
 export function useKitchenOrders() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
+  const isLoadingOrders = useRef(false)
+
   const loadOrders = useCallback(async () => {
+    if (isLoadingOrders.current) return
+
+    isLoadingOrders.current = true
+
     try {
       const ordersData = await getOrders()
 
@@ -17,6 +31,7 @@ export function useKitchenOrders() {
     } catch {
       setError('No se pudieron actualizar los pedidos.')
     } finally {
+      isLoadingOrders.current = false
       setLoading(false)
     }
   }, [])
@@ -31,15 +46,24 @@ export function useKitchenOrders() {
     return () => window.clearInterval(interval)
   }, [loadOrders])
 
-  const changeOrderStatus = async (
-    orderId: number,
-    status: Order['status']
+  const changeItemPreparation = async (
+    itemId: number,
+    status: PreparationStatus
   ) => {
     try {
-      await updateOrder(orderId, { status })
+      await updateOrderItemPreparation(itemId, status)
       await loadOrders()
-    } catch (err) {
-      throw err
+    } catch {
+      setError('No se pudo actualizar el estado de preparación.')
+    }
+  }
+
+  const cancelKitchenOrder = async (orderId: number) => {
+    try {
+      await cancelOrder(orderId)
+      await loadOrders()
+    } catch {
+      setError('No se pudo cancelar el pedido.')
     }
   }
 
@@ -47,6 +71,7 @@ export function useKitchenOrders() {
     orders,
     loading,
     error,
-    changeOrderStatus,
+    changeItemPreparation,
+    cancelKitchenOrder,
   }
 }

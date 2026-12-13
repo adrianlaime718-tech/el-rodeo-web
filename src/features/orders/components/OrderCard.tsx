@@ -25,17 +25,12 @@ function OrderCard({
 
   const canEdit =
     !isPaid &&
+    order.status === 'pending' &&
     (
-      (role === 'admin' &&
-        (order.status === 'pending' ||
-          order.status === 'confirmed')) ||
-      (role === 'mesero' && order.status === 'pending')
+      role === 'admin' ||
+      role === 'mesero' ||
+      role === 'cajero'
     )
-
-  const canChangeStatus =
-    (role === 'admin' || role === 'cocina') &&
-    (order.status === 'pending' ||
-      order.status === 'confirmed')
 
   const canDelete = role === 'admin'
 
@@ -215,25 +210,14 @@ function OrderCard({
       </div>
 
       {/* ACCIONES */}
-      {(canPay || canEdit || canChangeStatus || canDelete) && (
+      {(canPay || canEdit || canDelete) && (
         <div className="order-card-actions">
           {canEdit && (
             <Button
               variant="secondary"
               onClick={() => onEdit(order)}
             >
-              {role === 'admin' && order.status === 'confirmed'
-                ? 'Cambiar estado'
-                : 'Editar'}
-            </Button>
-          )}
-
-          {canChangeStatus && (
-            <Button
-              variant="secondary"
-              onClick={() => onEdit(order)}
-            >
-              Cambiar estado
+              Editar
             </Button>
           )}
 
@@ -257,7 +241,7 @@ function OrderCard({
         </div>
       )}
 
-      {!canPay && !canEdit && !canChangeStatus && !canDelete && (
+      {!canPay && !canEdit && !canDelete && (
         <div className="order-card-readonly">
           Pedido sin acciones disponibles
         </div>

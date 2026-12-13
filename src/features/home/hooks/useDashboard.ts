@@ -1,24 +1,24 @@
 import { useEffect, useState } from 'react'
-import { getOrders } from '../../../services/api'
-import type { Order } from '../../../types/order'
+import { getDashboard } from '../../../services/api'
+import type { DashboardData } from '../../../services/api'
 
 function useDashboard() {
-  const [orders, setOrders] = useState<Order[]>([])
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
 
-    const loadOrders = async () => {
+    const loadDashboard = async () => {
       try {
         setLoading(true)
         setError('')
 
-        const data = await getOrders()
+        const data = await getDashboard()
 
         if (active) {
-          setOrders(data)
+          setDashboard(data)
         }
       } catch (err) {
         console.error('Error al cargar el dashboard:', err)
@@ -33,47 +33,22 @@ function useDashboard() {
       }
     }
 
-    loadOrders()
+    loadDashboard()
 
     return () => {
       active = false
     }
   }, [])
 
-  const pendingOrders = orders.filter(
-    (order) => order.status === 'pending',
-  )
-
-  const completedOrders = orders.filter(
-    (order) => order.status === 'completed',
-  )
-
-  const paidOrders = orders.filter(
-    (order) => order.payment_status === 'paid',
-  )
-
-  const totalSales = paidOrders.reduce(
-    (total, order) => total + Number(order.total),
-    0,
-  )
-
-  const recentOrders = [...orders]
-    .sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() -
-        new Date(a.created_at).getTime(),
-    )
-    .slice(0, 5)
-
   return {
-    orders,
+    ordersCount: dashboard?.orders_count ?? 0,
+    pendingCount: dashboard?.pending_count ?? 0,
+    completedCount: dashboard?.completed_count ?? 0,
+    paidCount: dashboard?.paid_count ?? 0,
+    totalSales: Number(dashboard?.total_sales ?? 0),
+    recentOrders: dashboard?.recent_orders ?? [],
     loading,
     error,
-    pendingOrders,
-    completedOrders,
-    paidOrders,
-    totalSales,
-    recentOrders,
   }
 }
 

@@ -42,9 +42,9 @@ function useOrderPayment(
     setError('')
   }
 
-  const handleRegisterPayment = async () => {
+  const handleRegisterPayment = async (): Promise<boolean> => {
     if (!paymentOrder || processingPayment) {
-      return
+      return false
     }
 
     setError('')
@@ -62,12 +62,12 @@ function useOrderPayment(
         received <= 0
       ) {
         setError('Ingresa un monto recibido válido.')
-        return
+        return false
       }
 
       if (received < Number(paymentOrder.total)) {
         setError('El dinero recibido no alcanza para cubrir el pedido.')
-        return
+        return false
       }
 
       paymentData.received_amount = received
@@ -82,12 +82,16 @@ function useOrderPayment(
       setShowPaymentForm(false)
       setPaymentOrder(null)
       setReceivedAmount('')
+
+      return true
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
           : 'No se pudo registrar el pago.'
       )
+
+      return false
     } finally {
       setProcessingPayment(false)
     }

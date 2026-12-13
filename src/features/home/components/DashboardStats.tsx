@@ -48,7 +48,7 @@ function DashboardStats({
         <div>
           <span>Pendientes</span>
           <strong>{loading ? '—' : pendingCount}</strong>
-          <small>Esperando confirmación</small>
+          <small>Esperando preparación</small>
         </div>
       </article>
 
