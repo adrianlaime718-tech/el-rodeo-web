@@ -8,6 +8,10 @@ import type {
   CashMovement,
   CashMovementType,
 } from '../features/cash-register/types/cashRegister'
+import type {
+  SalesReportData,
+  SalesReportParams,
+} from '../features/sales-reports/types/salesReport'
 
 const API_URL = 'http://localhost:8000/api'
 
@@ -626,5 +630,46 @@ export async function closeCashRegister(
   }
 
   const result: CashRegisterResponse = await response.json()
+  return result.data
+}
+
+// ====================
+// REPORTE DE VENTAS
+// ====================
+
+export async function getSalesReport(
+  params: SalesReportParams = {}
+): Promise<SalesReportData> {
+  const query = new URLSearchParams()
+
+  if (params.period) query.set('period', params.period)
+  if (params.date_from) query.set('date_from', params.date_from)
+  if (params.date_to) query.set('date_to', params.date_to)
+  if (params.method) query.set('method', params.method)
+
+  if (params.cashier_id !== undefined) {
+    query.set('cashier_id', String(params.cashier_id))
+  }
+
+  if (params.per_page !== undefined) {
+    query.set('per_page', String(params.per_page))
+  }
+
+  if (params.page !== undefined) {
+    query.set('page', String(params.page))
+  }
+
+  const response = await fetch(
+    `${API_URL}/reports/sales?${query.toString()}`,
+    {
+      headers: authHeaders(),
+    }
+  )
+
+  if (!response.ok) {
+    await handleApiError(response, 'Error al obtener el reporte de ventas')
+  }
+
+  const result: { data: SalesReportData } = await response.json()
   return result.data
 }

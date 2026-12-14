@@ -16,6 +16,7 @@ import TableOccupancy from './features/table-occupancy/TableOccupancy'
 import CashRegisterRoute from './components/CashRegisterRoute'
 import CashRegister from './features/cash-register/CashRegister'
 import { AuthProvider } from './contexts/AuthContext'
+import SalesReports from './features/sales-reports/SalesReports'
 
 import './App.css'
 
@@ -33,6 +34,7 @@ function App() {
 
               <Route element={<CashRegisterRoute />}>
                 <Route path="/caja" element={<CashRegister />} />
+                <Route path="/reportes" element={<SalesReports />} />
               </Route>
 
               <Route element={<KitchenRoute />}>

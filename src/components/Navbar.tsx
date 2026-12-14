@@ -76,6 +76,13 @@ function Navbar() {
             </NavLink>
           )}
 
+          {canAccessCashRegister && (
+            <NavLink to="/reportes" className="sidebar-link">
+              <span className="sidebar-icon">▤</span>
+              <span>Reportes</span>
+            </NavLink>
+          )}
+
           {['admin', 'cajero', 'mesero'].includes(user?.role ?? '') && (
             <NavLink to="/ocupacion-mesas" className="sidebar-link">
               <span className="sidebar-icon">▥</span>
