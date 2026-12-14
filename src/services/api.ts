@@ -66,6 +66,13 @@ interface DashboardResponse {
 
 interface OrdersResponse {
   data: Order[]
+  meta: {
+    current_page: number
+    last_page: number
+  }
+  links: {
+    next: string | null
+  }
 }
 
 interface TablesResponse {
@@ -348,16 +355,31 @@ export async function updateUser(
 // ====================
 
 export async function getOrders(): Promise<Order[]> {
-  const response = await fetch(`${API_URL}/orders`, {
-    headers: authHeaders(),
-  })
+  const orders: Order[] = []
+  let page = 1
+  let lastPage = 1
 
-  if (!response.ok) {
-    await handleApiError(response, 'Error al obtener los pedidos')
-  }
+  do {
+    const response = await fetch(
+      `${API_URL}/orders?page=${page}`,
+      {
+        headers: authHeaders(),
+      }
+    )
 
-  const result: OrdersResponse = await response.json()
-  return result.data
+    if (!response.ok) {
+      await handleApiError(response, 'Error al obtener los pedidos')
+    }
+
+    const result: OrdersResponse = await response.json()
+
+    orders.push(...result.data)
+
+    lastPage = result.meta.last_page
+    page++
+  } while (page <= lastPage)
+
+  return orders
 }
 
 export async function getDashboard(): Promise<DashboardData> {
