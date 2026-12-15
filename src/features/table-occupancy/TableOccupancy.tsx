@@ -109,7 +109,15 @@ function TableOccupancy() {
   }, [loadData])
 
   const activeTables = useMemo(
-    () => tables.filter((table) => table.is_active),
+    () =>
+      tables
+        .filter((table) => table.is_active)
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: 'base',
+          })
+        ),
     [tables],
   )
 

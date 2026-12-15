@@ -21,6 +21,14 @@ const emptyForm: TableFormData = {
   is_active: true,
 }
 
+const sortTables = (tables: Table[]): Table[] =>
+  [...tables].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    })
+  )
+
 function useTables() {
   const [tables, setTables] = useState<Table[]>([])
   const [formData, setFormData] = useState<TableFormData>(emptyForm)
@@ -43,7 +51,7 @@ function useTables() {
         setError('')
 
         const data = await getTables()
-        setTables(data)
+        setTables(sortTables(data))
       } catch (error) {
         setError(
           error instanceof Error
@@ -104,8 +112,10 @@ function useTables() {
         })
 
         setTables((current) =>
-          current.map((table) =>
-            table.id === updatedTable.id ? updatedTable : table
+          sortTables(
+            current.map((table) =>
+              table.id === updatedTable.id ? updatedTable : table
+            )
           )
         )
 
@@ -116,11 +126,7 @@ function useTables() {
           is_active: formData.is_active,
         })
 
-        setTables((current) =>
-          [...current, newTable].sort((a, b) =>
-            a.name.localeCompare(b.name)
-          )
-        )
+        setTables((current) => sortTables([...current, newTable]))
 
         setSuccess('Mesa creada correctamente.')
       }
